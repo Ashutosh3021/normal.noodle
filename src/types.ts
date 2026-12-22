@@ -97,3 +97,45 @@ export interface RankedEntry extends DemoEntry {
   score: number;
   topSignal: string;
 }
+
+export interface SessionUser {
+  id: string;
+  name: string;
+  username: string;
+  email?: string;
+  homePlaceId: string | null;
+  isDemo?: boolean;
+}
+
+export interface SocialUser {
+  id: string;
+  name: string;
+  username: string;
+  homeLabel: string;
+  home: { lat: number; lng: number };
+  isDemo: boolean;
+  marks: { placeId: string; status: MarkStatus }[];
+  counts: { visited: number; planned: number };
+  canCompare: boolean;
+}
+
+export interface SocialData {
+  users: SocialUser[];
+  entries: DemoEntry[];
+  graph: Record<string, string[]>;
+}
+
+export interface MeetupRecord {
+  id: string;
+  fromUser: string;
+  toUser: string;
+  destinationId: string;
+  meeting: { lat: number; lng: number; label: string };
+  routeA: RouteResult;
+  routeB: RouteResult;
+  timeA: number;
+  timeB: number;
+  approximate: boolean;
+  status: 'proposed' | 'accepted' | 'declined';
+  createdAt: number;
+}

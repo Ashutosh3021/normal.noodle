@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import MapView, { type MapMarker } from '../components/MapView';
 import { actions, useApp } from '../lib/store';
 import { searchPlaces } from '../lib/places';
@@ -11,6 +11,9 @@ type Filter = 'all' | MarkStatus;
 
 export default function MapPage() {
   const app = useApp();
+  const [searchParams] = useSearchParams();
+  const friendId = searchParams.get('friend');
+  const friend = friendId ? app.social.users.find((u) => u.id === friendId) : undefined;
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Place[]>([]);
   const [searching, setSearching] = useState(false);
@@ -78,8 +81,17 @@ export default function MapPage() {
         selected: true,
       });
     }
+    if (friend?.canCompare) {
+      for (const fm of friend.marks) {
+        const place = app.places[fm.placeId];
+        const id = `friend-${fm.placeId}`;
+        if (place && !list.some((m) => m.id === id)) {
+          list.push({ id, place, status: fm.status, layer: 'friend' });
+        }
+      }
+    }
     return list;
-  }, [visibleMarks, selectedId, selectedPlace, app.marks]);
+  }, [visibleMarks, selectedId, selectedPlace, app.marks, app.places, friend]);
 
   function selectPlace(place: Place) {
     actions.addPlace(place);
@@ -116,6 +128,16 @@ export default function MapPage() {
             focus={focus}
             ariaLabel="Map of India with your visited and planned places"
           />
+          {friend && friend.canCompare && friend.marks.length > 0 && (
+            <div className="map-legend map-legend--friend">
+              <span className="map-legend__item">
+                <span className="legend-friend-dot" aria-hidden="true" /> Showing {friend.name}'s marks (dashed)
+              </span>
+              <Link to="/map" className="link">
+                Hide
+              </Link>
+            </div>
+          )}
         </section>
 
         <aside className="panel paper-sheet">

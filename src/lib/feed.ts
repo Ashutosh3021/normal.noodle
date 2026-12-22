@@ -1,6 +1,5 @@
-import { DEMO_FOLLOWS, DEMO_USER_BY_ID } from '../data/demo';
-import type { AppState } from './store';
-import type { DemoEntry, RankedEntry } from '../types';
+import { DEMO_FOLLOWS } from '../data/demo';
+import type { DemoEntry, Mark, Place, RankedEntry } from '../types';
 
 export const FEED_WEIGHTS = {
   recency: 1.0,
@@ -11,7 +10,17 @@ export const FEED_WEIGHTS = {
 
 type FeedTab = 'following' | 'discover';
 
-function tasteKeys(state: AppState): Set<string> {
+export interface FeedViewer {
+  marks: Record<string, Mark>;
+  places: Record<string, Place>;
+  follows: string[];
+  liked: string[];
+  saved: string[];
+  hidden: string[];
+  blocked: string[];
+}
+
+function tasteKeys(state: FeedViewer): Set<string> {
   const keys = new Set<string>();
   for (const placeId of Object.keys(state.marks)) {
     const p = state.places[placeId];
@@ -22,24 +31,29 @@ function tasteKeys(state: AppState): Set<string> {
   return keys;
 }
 
-function connectionFor(state: AppState, authorId: string): number {
+function connectionFor(state: FeedViewer, graph: Record<string, string[]>, authorId: string): number {
   if (state.follows.includes(authorId)) return 1;
-  const friendOfFriend = state.follows.some((f) => (DEMO_FOLLOWS[f] ?? []).includes(authorId));
+  const friendOfFriend = state.follows.some((f) => (graph[f] ?? DEMO_FOLLOWS[f] ?? []).includes(authorId));
   return friendOfFriend ? 0.35 : 0.15;
 }
 
-export function rankFeed(tab: FeedTab, state: AppState, entries: DemoEntry[]): RankedEntry[] {
+export function rankFeed(
+  tab: FeedTab,
+  state: FeedViewer,
+  entries: DemoEntry[],
+  graph: Record<string, string[]>,
+): RankedEntry[] {
   const taste = tasteKeys(state);
   const now = Date.now();
 
   const scored: RankedEntry[] = entries
-    .filter((e) => !state.hidden.includes(e.id) && e.visibility === 'public')
+    .filter((e) => !state.hidden.includes(e.id) && !state.blocked.includes(e.authorId) && e.visibility === 'public')
     .filter((e) => (tab === 'following' ? state.follows.includes(e.authorId) : true))
     .map((e) => {
       const place = state.places[e.placeId];
       const ageHours = Math.max(0, (now - e.createdAt) / 3600_000);
       const recency = 1 / (1 + ageHours / 72);
-      const connection = connectionFor(state, e.authorId);
+      const connection = connectionFor(state, graph, e.authorId);
 
       let tasteScore = 0;
       let tasteWhy = '';
@@ -65,13 +79,10 @@ export function rankFeed(tab: FeedTab, state: AppState, entries: DemoEntry[]): R
         { key: 'popularity', value: popularity * FEED_WEIGHTS.popularity },
       ];
       const top = parts.reduce((a, b) => (b.value > a.value ? b : a));
-      const author = DEMO_USER_BY_ID[e.authorId];
 
       let topSignal = 'New today';
       if (top.key === 'connection') {
-        topSignal = state.follows.includes(e.authorId)
-          ? `You follow ${author?.name ?? 'them'}`
-          : 'Friend of a friend';
+        topSignal = state.follows.includes(e.authorId) ? 'You follow them' : 'Friend of a friend';
       } else if (top.key === 'taste' && tasteWhy) {
         topSignal = `Matches your taste: ${tasteWhy}`;
       } else if (top.key === 'popularity') {
@@ -89,5 +100,3 @@ export function rankFeed(tab: FeedTab, state: AppState, entries: DemoEntry[]): R
   }
   return scored.sort((a, b) => b.score - a.score || b.createdAt - a.createdAt);
 }
-
-export { DEMO_FOLLOWS };

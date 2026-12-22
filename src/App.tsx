@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { useApp } from './lib/store';
+import { actions, boot, useApp } from './lib/store';
 import { initials } from './lib/format';
 import {
   DiaryIcon,
@@ -8,7 +8,6 @@ import {
   FriendsIcon,
   MapIcon,
   MeetupIcon,
-  ProfileIcon,
   RouteIcon,
 } from './components/Icons';
 import MapPage from './pages/MapPage';
@@ -19,6 +18,7 @@ import FeedPage from './pages/FeedPage';
 import FriendsPage from './pages/FriendsPage';
 import MeetupPage from './pages/MeetupPage';
 import ProfilePage from './pages/ProfilePage';
+import AuthPage from './pages/AuthPage';
 
 const NAV = [
   { to: '/map', label: 'Map', icon: <MapIcon size={20} /> },
@@ -41,6 +41,22 @@ function ScrollToTop() {
 
 export default function App() {
   const app = useApp();
+
+  useEffect(() => {
+    void boot();
+  }, []);
+
+  if (!app.booted) {
+    return (
+      <div className="boot-screen">
+        <div className="page-card boot-card">
+          <p className="boot-title">normal.noodle</p>
+          <p className="meta">Opening your diary…</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="app">
       <ScrollToTop />
@@ -64,11 +80,22 @@ export default function App() {
             </NavLink>
           ))}
         </nav>
-        <Link to="/profile" className="nav__avatar" aria-label="Your profile" title="Your profile">
-          <span className="avatar" aria-hidden="true">
-            {initials(app.profile.name) || 'Y'}
-          </span>
-        </Link>
+        <div className="nav__account">
+          {app.session ? (
+            <button type="button" className="btn btn--small btn--quiet" onClick={() => void actions.logout()}>
+              Sign out
+            </button>
+          ) : (
+            <Link to="/signin" className="btn btn--small">
+              Sign in
+            </Link>
+          )}
+          <Link to="/profile" className="nav__avatar" aria-label="Your profile" title="Your profile">
+            <span className="avatar" aria-hidden="true">
+              {initials(app.profile.name) || 'Y'}
+            </span>
+          </Link>
+        </div>
       </header>
 
       <main id="main" className="main">
@@ -83,6 +110,7 @@ export default function App() {
           <Route path="/friends" element={<FriendsPage />} />
           <Route path="/meetup" element={<MeetupPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/signin" element={<AuthPage />} />
           <Route path="*" element={<MapPage />} />
         </Routes>
       </main>
@@ -102,5 +130,3 @@ export default function App() {
     </div>
   );
 }
-
-export { ProfileIcon };

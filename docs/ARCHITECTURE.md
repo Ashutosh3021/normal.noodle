@@ -1,10 +1,20 @@
 # ARCHITECTURE.md — normal.noodle
 
-> How the app is put together: map and diary in the browser, free map services for search and routes, Supabase for accounts, data, and photos.
+> How the app is put together: map and diary in the browser, free map services for search and routes, and a small backend for accounts, data, and photos.
 
 Related docs: [PLAN.md](PLAN.md) · [DESIGN.md](../DESIGN.md) · [README.md](../README.md)
 
-Status: **plan stage — no app code yet**. This is the target design for Phases 1–6.
+Status: **Phases 1–6 built**. Sections 2–11 below are the target design for a hosted launch (Supabase, storage, edge functions).
+
+**What runs today (built backend)**: the app ships its own small API in `server/api.mjs` and `server/seed.mjs`. It uses Node 24 built-in `node:sqlite` and `node:http`/`crypto` with no extra packages. Vite mounts it as middleware in dev and preview (`vite.config.ts`), so the browser calls `/api/*` on the same origin. The database file is `data/normalnoodle.db` (set `NN_DB_PATH` to change it); it is created and seeded with demo travellers on first start. Passwords use scrypt. The session is an HttpOnly, SameSite=Lax cookie (`nn_session`).
+
+- **Guest mode**: without sign-in, the app uses localStorage (`normalnoodle:v1`) and demo travellers, as in Phase 1.
+- **Accounts**: sign up with email, username and password. On sign up, the guest marks, pages, follows and trips move to the account. Sign in takes email or username. `GET /api/me` returns the signed-in state; `GET /api/social` returns other travellers, visible pages and the follow graph (followers-only pages are filtered on the server).
+- **Writes**: `/api/marks/:placeId`, `/api/entries`, `/api/follows/:id`, `/api/blocks/:id`, `/api/reactions`, `/api/reports`, `/api/trips`, `/api/profile`, `/api/my-data`.
+- **Meetups**: `POST /api/meetups` saves a request; `POST /api/meetups/:id/respond` lets the friend accept or decline; `POST /api/meetups/:id/cancel` lets the sender remove a proposed request.
+- **Photos**: saved as resized JPEG data URLs (max 960px) in the `entries.photos` JSON column for now. Move them to object storage for a hosted launch.
+- **Feed ranking**: stays in the browser (`src/lib/feed.ts`), using the social graph from the API.
+- **Demo travellers**: seeded accounts (`is_demo = 1`, no password) keep the ids used by the frontend demo data, so follows of demo travellers stay valid after sign up. Demo travellers cannot sign in or answer meetups.
 
 ---
 

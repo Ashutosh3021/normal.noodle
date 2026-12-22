@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import DiaryCard from '../components/DiaryCard';
 import { EmptyState } from '../components/ui';
 import { rankFeed } from '../lib/feed';
 import { actions, useApp } from '../lib/store';
-import { DEMO_ENTRIES, DEMO_USER_BY_ID } from '../data/demo';
 
 type Tab = 'following' | 'discover';
 
@@ -11,7 +11,11 @@ export default function FeedPage() {
   const app = useApp();
   const [tab, setTab] = useState<Tab>('following');
 
-  const ranked = useMemo(() => rankFeed(tab, app, DEMO_ENTRIES), [tab, app]);
+  const userMap = useMemo(() => Object.fromEntries(app.social.users.map((u) => [u.id, u])), [app.social.users]);
+  const ranked = useMemo(
+    () => rankFeed(tab, app, app.social.entries, app.social.graph),
+    [tab, app],
+  );
   const followingCount = app.follows.length;
 
   return (
@@ -68,14 +72,14 @@ export default function FeedPage() {
         ) : (
           <EmptyState title="Nothing here yet.">
             {tab === 'following'
-              ? 'The people you follow have not posted a page yet. Try Discover.'
+              ? 'The people you follow have not posted a public page yet. Try Discover.'
               : 'All caught up. Check back after a new trip.'}
           </EmptyState>
         )
       ) : (
         <div className="feed-list">
           {ranked.map((entry) => {
-            const author = DEMO_USER_BY_ID[entry.authorId];
+            const author = userMap[entry.authorId];
             const liked = app.liked.includes(entry.id);
             const saved = app.saved.includes(entry.id);
             const following = app.follows.includes(entry.authorId);
@@ -85,7 +89,7 @@ export default function FeedPage() {
                 entry={entry}
                 place={app.places[entry.placeId]}
                 variant="feed"
-                author={author ? { name: author.name, username: author.username } : undefined}
+                author={author ? { name: author.name, username: author.username } : { name: 'Traveller', username: 'traveller' }}
                 why={entry.topSignal}
                 liked={liked}
                 saved={saved}
@@ -103,7 +107,14 @@ export default function FeedPage() {
       )}
 
       <p className="meta feed-foot">
-        Other travellers in the feed are demo data for now. Your likes, saves, follows and reports stay in this browser.
+        {app.session ? (
+          'This feed has real accounts on this server plus seeded demo travellers.'
+        ) : (
+          <>
+            Other travellers are demo data. <Link to="/signin" className="link">Sign in</Link> to see real travellers
+            and keep your pages on the server.
+          </>
+        )}
       </p>
     </div>
   );

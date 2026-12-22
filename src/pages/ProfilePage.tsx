@@ -14,6 +14,7 @@ export default function ProfilePage() {
   const [homePlaceId, setHomePlaceId] = useState(app.profile.homePlaceId ?? '');
   const [savedMsg, setSavedMsg] = useState('');
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [clearedMsg, setClearedMsg] = useState('');
 
@@ -27,16 +28,18 @@ export default function ProfilePage() {
       if (state) states.set(state, (states.get(state) ?? 0) + 1);
     }
     const spend = app.entries.reduce((sum, e) => sum + (e.cost ?? 0), 0);
+    const followers = Object.values(app.social.graph).filter((list) => list.includes(app.session?.id ?? '')).length;
     return {
       visited: visited.length,
       planned: planned.length,
       states: [...states.entries()].sort((a, b) => b[1] - a[1]),
       pages: app.entries.length,
       spend,
+      followers,
     };
-  }, [app.marks, app.places, app.entries]);
+  }, [app.marks, app.places, app.entries, app.social.graph, app.session]);
 
-  function saveProfile() {
+  async function saveProfile() {
     setError('');
     setSavedMsg('');
     const cleanName = name.trim();
@@ -49,8 +52,28 @@ export default function ProfilePage() {
       setError('Username must be 3 to 20 characters: small letters, numbers, or underscore.');
       return;
     }
-    actions.updateProfile({ name: cleanName, username: cleanUser, homePlaceId: homePlaceId || null });
-    setSavedMsg('Profile saved on this device.');
+    setSaving(true);
+    try {
+      await actions.updateProfile({ name: cleanName, username: cleanUser, homePlaceId: homePlaceId || null });
+      setUsername(cleanUser);
+      setSavedMsg(app.session ? 'Profile saved to your account.' : 'Profile saved in this browser.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save the profile. Try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function clearData() {
+    setError('');
+    setClearedMsg('');
+    try {
+      await actions.clearMyData();
+      setConfirmClear(false);
+      setClearedMsg('Cleared. Your profile is still here.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not clear your data. Try again.');
+    }
   }
 
   return (
@@ -142,14 +165,44 @@ export default function ProfilePage() {
             </p>
           )}
           <div className="editor-actions">
-            <button type="button" className="btn btn--primary" onClick={saveProfile}>
-              Save profile
+            <button type="button" className="btn btn--primary" disabled={saving} onClick={() => void saveProfile()}>
+              {saving ? 'Saving…' : 'Save profile'}
             </button>
             {savedMsg && <span className="hint">{savedMsg}</span>}
           </div>
         </section>
 
         <div className="profile-side">
+          <section className="page-card">
+            <h2 className="section-title">Account</h2>
+            {app.session ? (
+              <>
+                <p className="page-sub">
+                  Signed in as <strong>{app.session.name}</strong> (@{app.session.username})
+                  {app.session.email ? ` · ${app.session.email}` : ''}.
+                </p>
+                <p className="meta">Your marks, diary pages, photos, trips and meetups are saved to this account on the server.</p>
+                <div className="editor-actions">
+                  <button type="button" className="btn" onClick={() => void actions.logout()}>
+                    Sign out
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="page-sub">
+                  You are using the guest diary. Marks, pages and trips stay in this browser and only you can see them.
+                </p>
+                <p className="meta">Create an account to keep your diary on the server, follow real travellers, and send meetups.</p>
+                <div className="editor-actions">
+                  <Link to="/signin" className="btn btn--primary">
+                    Sign in or create an account
+                  </Link>
+                </div>
+              </>
+            )}
+          </section>
+
           <section className="page-card">
             <h2 className="section-title">Your travel so far</h2>
             <div className="stat-grid">
@@ -198,21 +251,14 @@ export default function ProfilePage() {
           <section className="page-card">
             <h2 className="section-title">Your data</h2>
             <p className="page-sub">
-              Accounts and sync come with the backend. For now your marks, diary pages and trips stay in this browser.
-              Other travellers in Feed and Friends are demo data.
+              {app.session
+                ? 'Your marks, diary pages and trips are saved to your account on this server. Demo travellers are starter accounts.'
+                : 'Marks, diary pages and trips stay in this browser. Other travellers in Feed and Friends are demo data.'}
             </p>
             {confirmClear ? (
               <div className="editor-actions">
                 <span className="confirm-text">Clear all marks, diary pages and trips?</span>
-                <button
-                  type="button"
-                  className="btn btn--small btn--danger"
-                  onClick={() => {
-                    actions.clearMyData();
-                    setConfirmClear(false);
-                    setClearedMsg('Cleared. Your profile is still here.');
-                  }}
-                >
+                <button type="button" className="btn btn--small btn--danger" onClick={() => void clearData()}>
                   Yes, clear
                 </button>
                 <button type="button" className="btn btn--small btn--quiet" onClick={() => setConfirmClear(false)}>

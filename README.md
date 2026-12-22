@@ -4,17 +4,20 @@
 
 You mark where you have been (✕) and where you want to go (◷). Then you write the diary page: rating, cost, transport, photos. Then you see your friends' pages, and plan a trip so two people can start from the same point.
 
-> Status: **frontend built**. The app runs with local data (your marks, diary pages and trips stay in this browser). Other travellers and the feed are demo data until the backend is connected. Memes below explain how it works.
+> Status: **Phases 1–6 built**. The app has its own small Node + SQLite backend inside the repo: accounts, follows, feed with real users, saved trips and meetups with accept/decline. You can still use it as a guest (data stays in this browser). Demo travellers are seeded accounts. Memes below explain how it works.
 
 ## Run it
 
 ```sh
 npm install
-npm run dev      # http://localhost:3001
+npm run dev      # http://localhost:3001 (API runs in the same server)
 npm run build    # typecheck + production build
+npm run preview  # serve the build with the API on port 3001
 ```
 
-Screens: Map, Diary, Routes, Feed, Friends, Together (meetups), Profile. Map tiles and place search use OpenStreetMap and Nominatim. Road routes and meeting points use OSRM. The meeting point falls back to a straight-line estimate when OSRM is not reachable.
+Screens: Map, Diary, Routes, Feed, Friends, Together (meetups), Profile, Sign in. Map tiles and place search use OpenStreetMap and Nominatim. Road routes and meeting points use OSRM. The meeting point falls back to a straight-line estimate when OSRM is not reachable.
+
+Data lives in `data/normalnoodle.db` (SQLite, created on first start, not in git). Set `NN_DB_PATH` to use another file. Guest mode keeps marks, pages and trips in the browser; sign up to move them into an account on the server.
 
 ---
 
@@ -86,17 +89,17 @@ Follow people. See their marks. Find the places you both visited and the places 
 - **Map**: Leaflet + OpenStreetMap, no API key.
 - **Place search**: Nominatim, with a cache.
 - **Routes**: OSRM, real roads, distance and time.
-- **Accounts, data, photos**: Supabase (auth, Postgres with row-level privacy, file storage).
+- **Accounts, data, meetups**: built-in Node + SQLite API (`server/api.mjs`, Node 24 `node:sqlite`), session cookie, scrypt passwords. Supabase stays the target for a hosted launch — see architecture.
 - **Feed**: four signals — recency, who you follow, taste match, popularity — added into one score.
 
 ```text
-Browser (React + Leaflet)  →  Supabase (auth, DB, storage)
-                           →  Edge Functions  →  Nominatim (places), OSRM (routes)
+Browser (React + Leaflet)  →  /api (Node + SQLite: accounts, follows, entries, trips, meetups)
+                           →  Nominatim (places), OSRM (routes)
 ```
 
 Full design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
-What is real in this frontend: map, search, marks, diary pages with photos, road routes and saved trips, the feed ranking formula, follow and compare, and meeting point search. What is demo: sign-in, other travellers, their entries and home cities, and cloud sync.
+What is real: map, search, marks, diary pages with photos, road routes and saved trips, the feed ranking formula, follow and compare, meeting point search, accounts with sign in, real travellers and their pages and marks, saved meetup requests with accept/decline. Demo-only: the eight seeded starter travellers (their pages and home cities) and their base likes and saves. Photos are data URLs in SQLite for now, not object storage.
 
 ## The plan
 
@@ -107,7 +110,7 @@ What is real in this frontend: map, search, marks, diary pages with photos, road
 | 3 | Road routes and saved trips |
 | 4 | Accounts, follows, compare your marks with a friend |
 | 5 | Feed with the four-signal ranking |
-| 6 | Meetups: shared start point and two routes |
+| 6 | Meetups: shared start point, two routes, saved requests, accept or decline |
 
 Full plan: [docs/PLAN.md](docs/PLAN.md)
 

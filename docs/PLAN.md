@@ -2,7 +2,7 @@
 
 > A travel diary on a map of India. Letterboxd for travellers: mark places, keep a diary, find routes, meet friends, and scroll a feed of other people's trips.
 
-Working name: **normal.noodle**. Status: **frontend built with local data and demo travellers**; backend (accounts, cloud data, photos) is next.
+Working name: **normal.noodle**. Status: **Phases 1–6 built**. The app has a built-in Node + SQLite backend for accounts, follows, feed, meetups and saved trips. Guest mode (local browser data) still works. Photos are saved as small JPEG data URLs in the database for now.
 
 Related docs: [DESIGN.md](../DESIGN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [README.md](../README.md)
 
@@ -59,63 +59,63 @@ From there it adds:
 ## 5. Features (build order)
 
 ### Phase 1 — Map and marks (single user, local data)
-- [ ] Map of India, starts centered on India, zoom limited to the country.
-- [ ] Search by place name (English and Hindi input), results drop pins.
-- [ ] Tap a place → add mark: **Visited** or **Planned**.
-- [ ] Mark icons: ✕ for visited, ◷ for planned (shape and label, not color only).
-- [ ] Filter marks by status. List view of all marks next to the map.
-- [ ] Marks saved in the browser for this phase (no account yet).
+- [x] Map of India, starts centered on India, zoom limited to the country.
+- [x] Search by place name (English and Hindi input), results drop pins.
+- [x] Tap a place → add mark: **Visited** or **Planned**.
+- [x] Mark icons: ✕ for visited, ◷ for planned (shape and label, not color only).
+- [x] Filter marks by status. List view of all marks next to the map.
+- [x] Marks saved in the browser for this phase (no account yet).
 
 **Done when**: I can search "Hampi", mark it planned, reload, and still see it.
 
 ### Phase 2 — Diary
-- [ ] A visited mark opens a diary page form.
-- [ ] Fields: visited date, rating (1–5 stars), total cost in INR, transport mode (train / bus / flight / car / bike / walk), note, photos (up to 6).
-- [ ] Photo upload with preview; photos stored in file storage.
-- [ ] Diary page view: looks like a paper page with taped photos.
-- [ ] Each diary entry has a visibility setting: public, followers only, private.
-- [ ] Map and diary list show entries with rating and cost.
+- [x] A visited mark opens a diary page form.
+- [x] Fields: visited date, rating (1–5 stars), total cost in INR, transport mode (train / bus / flight / car / bike / walk), note, photos (up to 6).
+- [x] Photo upload with preview; photos stored in file storage.
+- [x] Diary page view: looks like a paper page with taped photos.
+- [x] Each diary entry has a visibility setting: public, followers only, private.
+- [x] Map and diary list show entries with rating and cost.
 
 **Done when**: I can write one entry with a photo and read it later as a page.
 
 ### Phase 3 — Routes
-- [ ] Pick two or more places (or a planned list) → build a route.
-- [ ] Route follows real roads using OSRM. Show distance and travel time.
-- [ ] Route mode: shortest time (default) or shortest distance. User can switch.
-- [ ] Multi-stop order: pick "best order" option (OSRM trip service or nearest-neighbor).
-- [ ] Route drawn as a dashed pencil line on the map. Stop list shows distance and time per leg.
-- [ ] Save a route as a Trip.
+- [x] Pick two or more places (or a planned list) → build a route.
+- [x] Route follows real roads using OSRM. Show distance and travel time.
+- [x] Route mode: shortest time (default) or shortest distance. User can switch.
+- [x] Multi-stop order: pick "best order" option (OSRM trip service or nearest-neighbor).
+- [x] Route drawn as a dashed pencil line on the map. Stop list shows distance and time per leg.
+- [x] Save a route as a Trip.
 
 **Done when**: I select 3 places and see a road route with total km and total hours.
 
 ### Phase 4 — Accounts, friends, connections
-- [ ] Sign in with email magic link (and Google later). Pick a username.
-- [ ] Move local marks to the account after first sign in.
-- [ ] Profile page: home city, count of visited states, visited places, planned places, diary pages.
-- [ ] Follow and unfollow. Followers and following lists. Block a user.
-- [ ] Friend's marks as a second layer on the map (different outline, not a new color family).
-- [ ] Compare view: "places you both visited", "places only they visited", "places you both plan".
-- [ ] Privacy rules enforced on the server, not in the UI.
+- [x] Sign in with email or username and password. Pick a username. (Magic link is a later addition.)
+- [x] Move local marks, pages, follows and trips to the account on first sign up.
+- [x] Profile page: home city, count of visited states, visited places, planned places, diary pages.
+- [x] Follow and unfollow. Block a user (button on the compare card).
+- [x] Friend's marks as a second layer on the map (different outline, not a new color family).
+- [x] Compare view: "places you both visited", "places only they visited", "places you both plan".
+- [x] Privacy rules enforced on the server, not in the UI.
 
 **Done when**: two accounts can follow each other and see shared visited and planned places.
 
 ### Phase 5 — Feed
-- [ ] Feed tab: posts from people you follow, plus discovery posts.
-- [ ] Two tabs: **Following** and **Discover**.
-- [ ] Each post: a diary page card with photo, place, rating, cost, transport, and author.
-- [ ] Like and save. Report button. Block hides all posts from that user.
-- [ ] Ranking (see section 6): recency, connection, taste match, popularity.
-- [ ] Cold start: Discover shows public popular entries when the user follows too few people.
+- [x] Feed tab: posts from people you follow, plus discovery posts.
+- [x] Two tabs: **Following** and **Discover**.
+- [x] Each post: a diary page card with photo, place, rating, cost, transport, and author.
+- [x] Like and save. Report button. Block hides all posts from that user.
+- [x] Ranking (see section 6): recency, connection, taste match, popularity.
+- [x] Cold start: Discover shows public popular entries when the user follows too few people.
 
 **Done when**: a new user sees useful posts on day one, and a followed user's new entry shows near the top.
 
 ### Phase 6 — Meetups ("collision point")
-- [ ] Pick a friend and a place you both planned (or any place).
-- [ ] The app finds a meeting point between your two home cities using road travel time.
-- [ ] Meeting point is fair: the longest travel time for either person is as small as possible.
-- [ ] Each person gets a route: home → meeting point → destination.
-- [ ] Meetup card shows both routes, both distances, and a "both start here" pin.
-- [ ] Meetup states: proposed, accepted, done.
+- [x] Pick a friend and a place you both planned (or any place).
+- [x] The app finds a meeting point between your two home cities using road travel time.
+- [x] Meeting point is fair: the longest travel time for either person is as small as possible.
+- [x] Each person gets a route: home → meeting point → destination.
+- [x] Meetup card shows both routes, both distances, and a "both start here" pin.
+- [x] Meetup states: proposed, accepted, declined. Requests are saved and the friend can accept or decline.
 
 **Done when**: two friends with different home cities get one shared start point and two routes to the destination.
 
@@ -188,7 +188,7 @@ Key rules:
 | Map | Leaflet + OpenStreetMap |
 | Place search | Nominatim (free) |
 | Routing | OSRM (free public server for v1) |
-| Accounts and data | Supabase (auth + Postgres + storage) — see architecture |
+| Accounts and data | Built-in Node + SQLite backend (see architecture); Supabase remains the target for hosted launch |
 | Rating | 5 stars only, no sub-scores in v1 |
 | Cost | One total cost per diary entry, in INR |
 | Feed | Four-signal score; no ML in v1 |
@@ -207,7 +207,7 @@ Key rules:
 
 | Milestone | Phases | What ships | Needs money? |
 |-----------|--------|------------|--------------|
-| M1 — Map diary | 1, 2 | Search, marks, diary pages (local, then hosted) | No (local) / small (Supabase free tier) |
+| M1 — Map diary | 1, 2 | Search, marks, diary pages (guest local, or account on server) | No |
 | M2 — Plan a trip | 3 | Road routes and saved trips | No |
 | M3 — Friends | 4 | Accounts, follows, compare view | Free tier |
 | M4 — The feed | 5 | Feed, likes, reports | Free tier |

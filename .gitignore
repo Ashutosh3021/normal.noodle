@@ -4,3 +4,6 @@ dist/
 .taste-skill/
 *.local
 .DS_Store
+
+# local SQLite database
+data/

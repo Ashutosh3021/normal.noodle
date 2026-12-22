@@ -9,6 +9,8 @@ export interface MapMarker {
   place: Place;
   status: MarkStatus | 'search';
   selected?: boolean;
+  /** friend overlay markers get a dashed outline */
+  layer?: 'friend';
 }
 
 export interface MapRouteLine {
@@ -104,7 +106,7 @@ export default function MapView({
     for (const m of markers) {
       const icon = L.divIcon({
         className: 'map-marker',
-        html: `<span class="map-pin map-pin--${m.status}${m.selected ? ' is-selected' : ''}" style="--rot:${tiltFor(m.id, 5)}deg">${PIN_SVG[m.status]}</span>`,
+        html: `<span class="map-pin map-pin--${m.status}${m.selected ? ' is-selected' : ''}${m.layer === 'friend' ? ' map-pin--friend' : ''}" style="--rot:${tiltFor(m.id, 5)}deg">${PIN_SVG[m.status]}</span>`,
         iconSize: [44, 44],
         iconAnchor: [22, 22],
       });
