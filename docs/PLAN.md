@@ -2,7 +2,7 @@
 
 > A travel diary on a map of India. Letterboxd for travellers: mark places, keep a diary, find routes, meet friends, and scroll a feed of other people's trips.
 
-Working name: **normal.noodle**. Status: **plan stage — no app code yet**.
+Working name: **normal.noodle**. Status: **frontend built with local data and demo travellers**; backend (accounts, cloud data, photos) is next.
 
 Related docs: [DESIGN.md](../DESIGN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [README.md](../README.md)
 

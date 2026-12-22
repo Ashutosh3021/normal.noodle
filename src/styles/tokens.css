@@ -1,0 +1,60 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@400;700&family=Nunito+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  /* Backgrounds */
+  --bg: #F6F0E4;
+  --surface: #FFFCF5;
+  --surface-alt: #EFE6D4;
+  --surface-hover: #FBF4E6;
+
+  /* Borders & rules */
+  --border: #D9CCB4;
+  --border-hover: #B8A585;
+  --rule: rgba(43, 76, 126, 0.14);
+
+  /* Text (ink) */
+  --text: #1F2A44;
+  --text-secondary: #4B5463;
+  --text-tertiary: #857F72;
+
+  /* Accent */
+  --accent: #C8402F;
+  --accent-hover: #A83222;
+  --accent-deep: #8A2719;
+  --accent-soft: rgba(200, 64, 47, 0.12);
+  --highlight: #F2CE5C;
+  --planned: #2B4C7E;
+  --planned-soft: rgba(43, 76, 126, 0.10);
+
+  /* RGB variants for rgba() */
+  --bg-rgb: 246, 240, 228;
+  --ink-rgb: 31, 42, 68;
+  --accent-rgb: 200, 64, 47;
+
+  /* Semantic */
+  --success: #3F7D53;
+  --error: #C8402F;
+  --warning: #B77A14;
+
+  /* Type */
+  --font-hand: "Caveat", "Kalam", cursive;
+  --font-heading: "Kalam", "Caveat", cursive;
+  --font-body: "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Shape and paper shadow */
+  --radius-sketch: 255px 12px 225px 14px / 14px 225px 12px 255px;
+  --radius-note: 4px;
+  --shadow-paper: 0 1px 0 rgba(var(--ink-rgb), 0.08), 0 10px 24px -12px rgba(var(--ink-rgb), 0.28);
+  --shadow-lift: 0 2px 0 rgba(var(--ink-rgb), 0.08), 0 18px 32px -14px rgba(var(--ink-rgb), 0.34);
+
+  /* Spacing scale */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+}

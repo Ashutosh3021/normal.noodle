@@ -4,7 +4,17 @@
 
 You mark where you have been (✕) and where you want to go (◷). Then you write the diary page: rating, cost, transport, photos. Then you see your friends' pages, and plan a trip so two people can start from the same point.
 
-> Status: **plan stage**. No app code yet. Memes below explain how it will work.
+> Status: **frontend built**. The app runs with local data (your marks, diary pages and trips stay in this browser). Other travellers and the feed are demo data until the backend is connected. Memes below explain how it works.
+
+## Run it
+
+```sh
+npm install
+npm run dev      # http://localhost:3001
+npm run build    # typecheck + production build
+```
+
+Screens: Map, Diary, Routes, Feed, Friends, Together (meetups), Profile. Map tiles and place search use OpenStreetMap and Nominatim. Road routes and meeting points use OSRM. The meeting point falls back to a straight-line estimate when OSRM is not reachable.
 
 ---
 
@@ -85,6 +95,8 @@ Browser (React + Leaflet)  →  Supabase (auth, DB, storage)
 ```
 
 Full design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
+What is real in this frontend: map, search, marks, diary pages with photos, road routes and saved trips, the feed ranking formula, follow and compare, and meeting point search. What is demo: sign-in, other travellers, their entries and home cities, and cloud sync.
 
 ## The plan
 

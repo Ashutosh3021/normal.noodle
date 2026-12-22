@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.checks/
+.taste-skill/
+*.local
+.DS_Store
